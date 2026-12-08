@@ -1,0 +1,31 @@
+sku,current_stock,lead_time_days,unit_cost,supplier
+SKU-101,42,7,9.2,Bharat Metals
+SKU-102,85,10,12.8,Bharat Metals
+SKU-103,210,5,6.5,Apex Supplies
+SKU-104,18,14,25.0,AeroFast Corp
+SKU-105,340,12,16.0,Apex Supplies
+SKU-106,65,9,15.2,Bharat Metals
+SKU-201,24,14,38.0,VoltEdge Auto
+SKU-202,19,15,54.0,VoltEdge Auto
+SKU-203,52,10,64.0,KabelTech
+SKU-204,15,12,29.0,VoltEdge Auto
+SKU-205,190,14,26.0,KabelTech
+SKU-206,120,7,10.5,KabelTech
+SKU-301,45,4,8.4,PackRight
+SKU-302,38,5,14.5,PackRight
+SKU-303,95,6,20.0,PackRight
+SKU-304,410,7,17.5,SafeShip
+SKU-305,12,14,88.0,SafeShip
+SKU-306,75,5,13.0,PackRight
+SKU-401,28,6,16.5,ShieldGuard
+SKU-402,140,5,7.2,ShieldGuard
+SKU-403,35,8,23.0,ShieldGuard
+SKU-404,520,6,5.8,SafeWork
+SKU-405,16,12,44.0,SafeWork
+SKU-406,260,10,29.0,SafeWork
+SKU-501,14,7,49.0,ChemLube
+SKU-502,88,5,24.5,ChemLube
+SKU-503,54,8,34.0,ChemLube
+SKU-504,48,9,41.0,CleanShop
+SKU-505,14,11,33.0,CleanShop
+SKU-506,230,14,39.0,CleanShop

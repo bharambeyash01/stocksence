@@ -1,0 +1,6 @@
+{
+  "name": "StockSense: Smart Inventory & Demand Forecaster",
+  "description": "Data-driven demand forecasting, safety stock & EOQ optimization, ABC-XYZ classification, dead-stock risk detection, and live What-If inventory simulator for small businesses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
