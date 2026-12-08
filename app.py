@@ -6,7 +6,7 @@ Vertical: INDUSTRIES / BUSINESS ("Campus & Industries: Building Smarter Ecosyste
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, TypedDict
 
 import pandas as pd
 import plotly.express as px
@@ -37,6 +37,23 @@ st.set_page_config(
 )
 
 
+class SkuSeriesEntry(TypedDict):
+    dates: List[str]
+    quantities: List[float]
+
+
+class PipelineResult(TypedDict):
+    quality_report: Dict[str, object]
+    sales_map: Dict[str, str]
+    skus: List[Dict[str, object]]
+    matrix_counts: Dict[str, int]
+    sku_series: Dict[str, SkuSeriesEntry]
+    anomalies: List[Dict[str, object]]
+    trend_alerts: List[Dict[str, object]]
+    kpis: Dict[str, object]
+    explanation: Dict[str, str]
+
+
 @st.cache_data(show_spinner=False)
 def run_full_pipeline(
     sales_csv_bytes: bytes,
@@ -45,7 +62,7 @@ def run_full_pipeline(
     ordering_cost: float = 45.0,
     holding_cost_pct: float = 0.22,
     dead_stock_days: int = 60,
-) -> Dict[str, object]:
+) -> PipelineResult:
     """Cached end-to-end pipeline: ingest -> clean -> forecast -> decide -> classify -> risks."""
     raw_sales, sales_map = parse_sales_csv(sales_csv_bytes)
     clean_sales, quality_report = clean_and_audit_sales(raw_sales)
@@ -62,7 +79,7 @@ def run_full_pipeline(
         by_sku.setdefault(str(row["sku"]), []).append(row)
 
     sku_records: List[Dict[str, object]] = []
-    sku_series: Dict[str, Dict[str, List[object]]] = {}
+    sku_series: Dict[str, SkuSeriesEntry] = {}
     all_anomalies: List[Dict[str, object]] = []
 
     for sku, rows in sorted(by_sku.items()):
@@ -157,26 +174,25 @@ def run_full_pipeline(
         s_code = str(rec["sku"])
         series = sku_series[s_code]
         fc30 = forecast_sku(
-            sku=s_code,
-            dates=series["dates"],  # type: ignore
-            quantities=series["quantities"],  # type: ignore
+            dates=series["dates"],
+            quantities=series["quantities"],
             horizon_days=30,
             granularity="daily",
             metric_preference="rmse",
         )
-        fc30_vals = [float(p["forecast"]) for p in fc30["forecast_series"]]  # type: ignore
+        fc30_raw = fc30.get("forecast", [])
+        fc30_vals = [float(val) for val in fc30_raw] if isinstance(fc30_raw, list) else []
         fc30_daily = (sum(fc30_vals) / len(fc30_vals)) if fc30_vals else 0.0
         alert = compute_forecast_trend_alert(
             sku=s_code,
             product_name=str(rec["product_name"]),
             category=str(rec["category"]),
             abc_xyz_class=str(rec["abc_xyz_class"]),
-            quantities=series["quantities"],  # type: ignore
+            action=str(rec["action"]),
+            ma_90d_daily=float(rec["avg_daily_demand"]),
             forecast_30d_daily=fc30_daily,
             selected_model=str(fc30["selected_model"]),
-            action=str(rec["action"]),
-            days_of_stock_remaining=float(rec["days_of_stock_remaining"]),
-            deviation_threshold_pct=15.0,
+            threshold_pct=15.0,
         )
         if alert is not None:
             trend_alerts.append(alert)
@@ -267,10 +283,10 @@ def main() -> None:
         st.error(f"Data Ingestion Error: {err}")
         return
 
-    skus: List[Dict[str, object]] = pipeline["skus"]  # type: ignore
-    kpis: Dict[str, object] = pipeline["kpis"]  # type: ignore
-    q_report: Dict[str, object] = pipeline["quality_report"]  # type: ignore
-    explanation: Dict[str, str] = pipeline["explanation"]  # type: ignore
+    skus: List[Dict[str, object]] = pipeline["skus"]
+    kpis: Dict[str, object] = pipeline["kpis"]
+    q_report: Dict[str, object] = pipeline["quality_report"]
+    explanation: Dict[str, str] = pipeline["explanation"]
 
     # Filters
     categories = ["All Categories"] + sorted({str(r["category"]) for r in skus})
@@ -311,7 +327,7 @@ def main() -> None:
             q5.metric("Quality Score", f"{q_report['quality_score_pct']}%")
 
         st.subheader("Alerts: 30-Day Forecast Trend vs. 90-Day Moving Average")
-        trend_alerts: List[Dict[str, object]] = pipeline.get("trend_alerts", [])  # type: ignore
+        trend_alerts: List[Dict[str, object]] = pipeline["trend_alerts"]
         visible_sku_codes = {str(r["sku"]) for r in filtered_skus}
         visible_alerts = [a for a in trend_alerts if str(a["sku"]) in visible_sku_codes]
         if visible_alerts:
@@ -357,7 +373,7 @@ def main() -> None:
         with fc3:
             horizon = st.selectbox("Forecast Horizon (Days)", [30, 60, 90], index=0)
 
-        series_data = pipeline["sku_series"][chosen_sku]  # type: ignore
+        series_data = pipeline["sku_series"][chosen_sku]
         fc_res = forecast_sku(
             series_data["dates"],
             series_data["quantities"],
@@ -408,7 +424,7 @@ def main() -> None:
         ]], use_container_width=True, hide_index=True)
 
         st.subheader("ABC-XYZ Classification Matrix (Value vs. Demand Variability)")
-        mc: Dict[str, int] = pipeline["matrix_counts"]  # type: ignore
+        mc: Dict[str, int] = pipeline["matrix_counts"]
         matrix_grid = [
             [mc["AX"], mc["AY"], mc["AZ"]],
             [mc["BX"], mc["BY"], mc["BZ"]],

@@ -6,7 +6,7 @@ import {
   parseInventoryCsv,
   parseSalesCsv,
 } from '../core/engine';
-import { FileSpreadsheet, Upload, X, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Upload, X, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 interface DataIngestionModalProps {
   isOpen: boolean;

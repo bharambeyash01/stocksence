@@ -19,7 +19,6 @@ import { ExportAndRepoView } from './components/ExportAndRepoView';
 import {
   AlertTriangle,
   ArrowUpRight,
-  CheckCircle2,
   Database,
   Download,
   RefreshCw,

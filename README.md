@@ -174,7 +174,7 @@ pip install -r requirements.txt
 # Generate fresh sample CSVs (< 1 MB total)
 python3 scripts/generate_sample_data.py
 
-# Run unit tests (18 tests)
+# Run unit tests (19 tests)
 pytest -v
 # Or using standard library unittest:
 python3 -m unittest discover -s tests -v
@@ -183,11 +183,12 @@ python3 -m unittest discover -s tests -v
 streamlit run app.py
 ```
 
-### Interactive Web App & Node Unit Tests
+### Interactive Web App & Node Unit Tests (Cloud Run / Node.js Production)
 ```bash
 npm install
 npx --yes tsx --test src/core/stocksense.test.ts
-npm run dev
+npm run build
+npm start
 ```
 
 ---
@@ -198,28 +199,35 @@ npm run dev
 ```bash
 git init -b main
 git add .
-git commit -m "feat: initial StockSense core engine, forecasting, and synthetic sample data"
+git commit -m "feat: production-ready StockSense inventory forecaster and decision engine"
 git branch -M main
 git remote add origin https://github.com/<your-username>/stocksense-inventory-forecaster.git
 git push -u origin main
 ```
 
-### Option A: Streamlit Community Cloud (Primary)
+### Option A: AI Studio / Google Cloud Run (One-Click Web Deployment)
+1. Click **Deploy** directly in the top bar (or deploy container with `npm run build && npm start` on port `3000` / `$PORT`).
+2. Health check endpoint is available at `/api/health`.
+3. If `GEMINI_API_KEY` is configured in environment secrets, StockSense automatically enables **AI mode**; otherwise it runs 100% end-to-end in **Offline mode**.
+
+### Option B: Streamlit Community Cloud
 1. Push the repository to a **public GitHub repo** on the single `main` branch.
 2. Visit [share.streamlit.io](https://share.streamlit.io) and click **Create app**.
 3. Select your repository, branch `main`, and main file path `app.py`.
 4. *(Optional)* Under **Advanced settings → Secrets**, add `GEMINI_API_KEY="your_key"` to enable AI Mode (otherwise Offline Mode works automatically).
 5. Click **Deploy**.
 
-### Option B: Render / Hugging Face Spaces (Backup)
-- **Render Web Service:** Connect GitHub repo → Build Command: `pip install -r requirements.txt` → Start Command: `streamlit run app.py --server.port $PORT --server.address 0.0.0.0`.
+### Option C: Render / Hugging Face Spaces (Backup)
+- **Render Web Service (Streamlit):** Connect GitHub repo → Build Command: `pip install -r requirements.txt` → Start Command: `streamlit run app.py --server.port $PORT --server.address 0.0.0.0`.
+- **Render Web Service (Node/React):** Build Command: `npm install && npm run build` → Start Command: `npm start`.
 - **Hugging Face Spaces:** Create new Space → Choose **Streamlit** SDK → Push repo to Space git remote.
 
 ### Pre-Submission Checklist
 - [x] Public GitHub repository with a single branch (`main`).
 - [x] Total repository size `< 10 MB` (sample CSVs total `< 900 KB`; no committed binary models or `.env` secrets).
-- [x] All 18 unit tests pass (`pytest` / `unittest` and `node:test`).
+- [x] All 19 unit tests pass (`pytest` / `unittest` and `node:test`).
 - [x] "Load Sample Data" populates 30 SKUs across 18 months in under 2 seconds with zero API keys required.
+- [x] Executive Overview includes Forecast Trend Deviation Alerts (`30-Day Forecast vs. 90-Day Moving Average`).
 - [x] Live deployed URL tested in an Incognito browser window.
 
 ---

@@ -1,10 +1,11 @@
+import 'dotenv/config';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 function isRealGeminiKey(key: string | undefined): boolean {
   if (!key) return false;
@@ -15,6 +16,14 @@ function isRealGeminiKey(key: string | undefined): boolean {
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '12mb' }));
+
+  app.get('/api/health', (_req, res) => {
+    res.json({
+      status: 'ok',
+      service: 'stocksense-inventory-forecaster',
+      timestamp: new Date().toISOString(),
+    });
+  });
 
   app.get('/api/status', (_req, res) => {
     const hasKey = isRealGeminiKey(process.env.GEMINI_API_KEY);
@@ -118,7 +127,11 @@ async function startServer() {
     res.json({ files });
   });
 
-  if (process.env.NODE_ENV !== 'production') {
+  const isProduction =
+    process.env.NODE_ENV === 'production' ||
+    process.env.npm_lifecycle_event === 'start';
+
+  if (!isProduction) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
